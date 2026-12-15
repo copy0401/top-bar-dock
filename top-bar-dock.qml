@@ -10,7 +10,7 @@ import "Dock.js" as Dock
 BarWidget {
   id: root
 
-  moduleName: "io.github.hogar1977.top-bar-dock"
+  moduleName: "cc.top-bar-dock"
 
   readonly property int maxTitleLength: Math.max(4, Number(root.setting("maxTitleLength", 18)))
   readonly property int previewDelay: Math.max(0, Number(root.setting("previewDelay", 350)))

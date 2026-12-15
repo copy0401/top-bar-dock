@@ -20,7 +20,7 @@ Item {
   property var pluginRegistry: null
   property var barWidgetRegistry: null
 
-  readonly property string moduleName: "io.github.hogar1977.top-bar-dock"
+  readonly property string moduleName: "cc.top-bar-dock"
   readonly property string shelfWorkspace: "special:omarchy-minimized"
   readonly property int toggleGraceMs: 1000
   readonly property string home: Quickshell.env("HOME")

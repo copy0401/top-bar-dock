@@ -44,26 +44,26 @@ omarchy plugin add https://github.com/hogar1977/top-bar-dock.git --enable --yes
 Placing the widget (defaults to the **left** bar section):
 
 ```bash
-omarchy bar move io.github.hogar1977.top-bar-dock --section left
+omarchy bar move cc.top-bar-dock --section left
 # or: center / right
 ```
 
 If you skipped `--enable`, enable it afterwards:
 
 ```bash
-omarchy plugin enable io.github.hogar1977.top-bar-dock
+omarchy plugin enable cc.top-bar-dock
 ```
 
 ## Update
 
 ```bash
-omarchy plugin update io.github.hogar1977.top-bar-dock
+omarchy plugin update cc.top-bar-dock
 ```
 
 ## Remove
 
 ```bash
-omarchy plugin remove io.github.hogar1977.top-bar-dock --yes
+omarchy plugin remove cc.top-bar-dock --yes
 ```
 
 ## Configuration
@@ -71,7 +71,7 @@ omarchy plugin remove io.github.hogar1977.top-bar-dock --yes
 Configure from the bar widget's settings panel, or the CLI:
 
 ```bash
-omarchy bar set io.github.hogar1977.top-bar-dock <key> <value>
+omarchy bar set cc.top-bar-dock <key> <value>
 ```
 
 | Key | Default | Description |

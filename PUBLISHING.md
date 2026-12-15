@@ -1,4 +1,4 @@
-# Publishing checklist — io.github.hogar1977.top-bar-dock
+# Publishing checklist — cc.top-bar-dock
 
 Step-by-step plan to publish this plugin to GitHub and the Omarchy plugin marketplace.
 This is exactly what was researched on 2026-08-29 (flows verified against the current
@@ -24,14 +24,14 @@ This folder is the repository root (GitHub will also be the "plugin store" home 
 `omarchy plugin add` clones the repo root and uses `manifest.json`'s `id`).
 
 1. **Check `README.md`** — the install/update/remove commands already reference
-   `io.github.hogar1977.top-bar-dock` and the URL `https://github.com/hogar1977/top-bar-dock`.
+   `cc.top-bar-dock` and the URL `https://github.com/hogar1977/top-bar-dock`.
 2. **Check `LICENSE`** — the copyright line says `hogar1977` (your GitHub pseudonym),
    so your real name never appears. The MIT upstream attributions (OmaHarbor /
    window-shelf) are already included and must stay.
 3. **Optional: preview image** — add `preview.png` at the repo root (bar screenshot).
    The marketplace auto-generates optimized card images from it and validates
    anything up to 50 MB / 40 megapixels. Without one, the listing just has no image.
-4. **Plugin id** — `io.github.hogar1977.top-bar-dock` is already set consistently
+4. **Plugin id** — `cc.top-bar-dock` is already set consistently
    in `manifest.json`, in `top-bar-dock.qml` (`moduleName` + `pinnedFilePath`), and as
    the local folder name. Marketplace IDs are **permanent** (can't be reused after a
    listing), so don't change it after the first submission.
@@ -41,7 +41,7 @@ This folder is the repository root (GitHub will also be the "plugin store" home 
 The exact validator the shell uses (must exit 0):
 
 ```bash
-omarchy plugin validate /home/dalibor/.config/omarchy/plugins/io.github.hogar1977.top-bar-dock
+omarchy plugin validate /home/dalibor/.config/omarchy/plugins/cc.top-bar-dock
 ```
 
 Also double-check the widget still loads cleanly after any edits:
@@ -53,7 +53,7 @@ omarchy restart shell
 ## Step 3 — Publish to GitHub
 
 ```bash
-cd /home/dalibor/.config/omarchy/plugins/io.github.hogar1977.top-bar-dock
+cd /home/dalibor/.config/omarchy/plugins/cc.top-bar-dock
 
 git init -b main
 git add -A                      # .gitignore keeps your personal pinned.json OUT
@@ -142,7 +142,7 @@ https://github.com/hogar1977/top-bar-dock.git | hogar1977 | Pinned launcher dock
 ## Step 6 — Version bump convention
 
 - The `version` field lives in `manifest.json` (`1.1.0` now).
-- For contributors installing from GitHub: `omarchy plugin update io.github.hogar1977.top-bar-dock`
+- For contributors installing from GitHub: `omarchy plugin update cc.top-bar-dock`
   pulls the latest default-branch HEAD — a version bump is just a commit.
 - For marketplace users: bump the manifest version, push, then use the "Plugin
   verification" form with the new commit SHA so the listing snapshot moves forward.
