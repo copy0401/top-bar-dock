@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 import "Dock.js" as Dock
@@ -264,10 +265,10 @@ BarWidget {
           radius: Math.min(Style.cornerRadius, Style.space(4))
           color: {
             if (chipDrag.pressed) {
-              return Util.alpha(Color.accent, 0.65)
+              return Util.alpha(Commons.Color.accent, 0.65)
             }
             if (chipHover.hovered || chip.tooltipHovered) {
-              return Util.alpha(Color.accent, root.chipHoverAlpha || 0.50)
+              return Util.alpha(Commons.Color.accent, root.chipHoverAlpha || 0.50)
             }
             return "transparent"
           }
@@ -334,7 +335,7 @@ BarWidget {
                   ? chip.modelData.entry.name.charAt(0).toUpperCase()
                   : root.prettyPinName(chip.modelData.entryId).charAt(0) || "?")
               : root.verticalLabel(chip.toplevel)
-            color: root.bar ? root.bar.barForeground : Color.foreground
+            color: root.bar ? root.bar.barForeground : Commons.Color.foreground
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.body
           }
@@ -343,11 +344,11 @@ BarWidget {
             id: wsBadge
             visible: chip.elsewhereSingle
             text: chip.toplevel && chip.toplevel.workspace && Number(chip.toplevel.workspace.id) > 0 ? String(chip.toplevel.workspace.id) : ""
-            color: root.bar ? root.bar.barForeground : Color.foreground
+            color: root.bar ? root.bar.barForeground : Commons.Color.foreground
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Math.max(6, Style.font.caption - 3)
             style: Text.Outline
-            styleColor: Util.alpha(root.bar ? root.bar.background : Color.background, 0.7)
+            styleColor: Util.alpha(root.bar ? root.bar.background : Commons.Color.background, 0.7)
             anchors.top: parent.top
             anchors.right: parent.right
             anchors.topMargin: -Style.space(3)
@@ -384,7 +385,7 @@ BarWidget {
 
             function segmentColor(index) {
               if (groupMinimized) {
-                return Util.alpha(root.bar ? root.bar.barForeground : Color.foreground, 0.40)
+                return Util.alpha(root.bar ? root.bar.barForeground : Commons.Color.foreground, 0.40)
               }
               if (count > 5 && index === 4) {
                 var anyTailFocused = false
@@ -394,18 +395,18 @@ BarWidget {
                   if (bw && root.isActiveToplevel(bw)) anyTailFocused = true
                   if (bw && !root.isMinimized(bw)) allTailMinimized = false
                 }
-                if (anyTailFocused) return Color.accent
+                if (anyTailFocused) return Commons.Color.accent
                 if (allTailMinimized) {
-                  return Util.alpha(root.bar ? root.bar.barForeground : Color.foreground, 0.40)
+                  return Util.alpha(root.bar ? root.bar.barForeground : Commons.Color.foreground, 0.40)
                 }
-                return Util.alpha(Color.accent, 0.65)
+                return Util.alpha(Commons.Color.accent, 0.65)
               }
               var w = (winList && index < winList.length) ? winList[index] : null
-              if (w && root.isActiveToplevel(w)) return Color.accent
+              if (w && root.isActiveToplevel(w)) return Commons.Color.accent
               if (w && root.isMinimized(w)) {
-                return Util.alpha(root.bar ? root.bar.barForeground : Color.foreground, 0.40)
+                return Util.alpha(root.bar ? root.bar.barForeground : Commons.Color.foreground, 0.40)
               }
-              return Util.alpha(Color.accent, 0.65)
+              return Util.alpha(Commons.Color.accent, 0.65)
             }
 
             implicitWidth: totalSpan
@@ -455,7 +456,7 @@ BarWidget {
     width: root.vertical ? chipRow.width : Style.space(2)
     height: root.vertical ? Style.space(2) : chipRow.height
     radius: Style.space(2)
-    color: Util.alpha(root.bar ? root.bar.barForeground : Color.foreground, 0.5)
+    color: Util.alpha(root.bar ? root.bar.barForeground : Commons.Color.foreground, 0.5)
     x: root.vertical ? chipRow.x : (chipRow.x + (root.dock ? root.dock.dropOffset(root.dragGap, root.barSize, Style.space(1), Style.space(2)) : 0))
     y: root.vertical ? (chipRow.y + (root.dock ? root.dock.dropOffset(root.dragGap, root.barSize, Style.space(1), Style.space(2)) : 0)) : (chipRow.y + (chipRow.height - height) / 2)
   }
@@ -519,7 +520,7 @@ BarWidget {
                 height: Style.space(72)
                 radius: Style.space(4)
                 clip: true
-                color: Util.alpha(root.bar ? root.bar.barForeground : Color.foreground, 0.08)
+                color: Util.alpha(root.bar ? root.bar.barForeground : Commons.Color.foreground, 0.08)
 
                 Image {
                   anchors.fill: parent
@@ -544,7 +545,7 @@ BarWidget {
                   radius: parent.radius
                   color: "transparent"
                   border.width: tileHover.hovered ? Math.max(1, Style.space(1)) : 0
-                  border.color: tileHover.hovered ? Color.accent : "transparent"
+                  border.color: tileHover.hovered ? Commons.Color.accent : "transparent"
                   Behavior on border.color {
                     ColorAnimation { duration: 80 }
                   }
@@ -557,7 +558,7 @@ BarWidget {
                   anchors.leftMargin: Style.space(3)
                   visible: badgeText.text !== ""
                   radius: Style.space(4)
-                  color: Util.alpha(root.bar ? root.bar.background : Color.background, 0.75)
+                  color: Util.alpha(root.bar ? root.bar.background : Commons.Color.background, 0.75)
                   width: badgeText.implicitWidth + Style.space(6)
                   height: badgeText.implicitHeight + Style.space(3)
 
@@ -578,7 +579,7 @@ BarWidget {
                       }
                       return ""
                     }
-                    color: root.bar ? root.bar.barForeground : Color.foreground
+                    color: root.bar ? root.bar.barForeground : Commons.Color.foreground
                     font.family: root.bar ? root.bar.fontFamily : Style.font.family
                     font.pixelSize: Math.max(6, Style.font.caption - 3)
                   }
@@ -593,7 +594,7 @@ BarWidget {
                   anchors.right: parent.right
                   anchors.topMargin: Style.space(3)
                   anchors.rightMargin: Style.space(3)
-                  color: closeHover.hovered ? Color.urgent : Util.alpha(root.bar ? root.bar.background : Color.background, 0.75)
+                  color: closeHover.hovered ? Commons.Color.urgent : Util.alpha(root.bar ? root.bar.background : Commons.Color.background, 0.75)
                   opacity: tileHover.hovered ? 1 : 0
                   Behavior on opacity {
                     NumberAnimation { duration: 100 }
@@ -605,7 +606,7 @@ BarWidget {
                   Text {
                     anchors.centerIn: parent
                     text: "\u00d7"
-                    color: closeHover.hovered ? (root.bar ? root.bar.background : Color.background) : (root.bar ? root.bar.barForeground : Color.foreground)
+                    color: closeHover.hovered ? (root.bar ? root.bar.background : Commons.Color.background) : (root.bar ? root.bar.barForeground : Commons.Color.foreground)
                     font.family: root.bar ? root.bar.fontFamily : Style.font.family
                     font.pixelSize: Style.font.caption
                     font.bold: true
@@ -628,7 +629,7 @@ BarWidget {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.windowTitle(modelData)
                 textFormat: Text.PlainText
-                color: root.bar ? root.bar.barForeground : Color.foreground
+                color: root.bar ? root.bar.barForeground : Commons.Color.foreground
                 font.family: root.bar ? root.bar.fontFamily : Style.font.family
                 font.pixelSize: Style.font.caption
                 elide: Text.ElideRight
@@ -673,7 +674,7 @@ BarWidget {
         anchors.bottom: parent.bottom
         text: root.previewEntry ? root.previewCardTitle(root.previewEntry) : ""
         textFormat: Text.PlainText
-        color: root.bar ? root.bar.barForeground : Color.foreground
+        color: root.bar ? root.bar.barForeground : Commons.Color.foreground
         font.family: root.bar ? root.bar.fontFamily : Style.font.family
         font.pixelSize: Style.font.bodySmall
         elide: Text.ElideRight
@@ -725,7 +726,7 @@ BarWidget {
             height: Style.space(26)
             radius: Style.space(4)
             color: itemHover.hovered
-              ? Util.alpha(root.bar ? root.bar.barForeground : Color.foreground, 0.12) : "transparent"
+              ? Util.alpha(root.bar ? root.bar.barForeground : Commons.Color.foreground, 0.12) : "transparent"
 
             Behavior on color {
               ColorAnimation { duration: 100 }
@@ -750,8 +751,8 @@ BarWidget {
               anchors.verticalCenter: parent.verticalCenter
               text: menuRow.modelData.label
               textFormat: Text.PlainText
-              color: menuRow.modelData.destructive ? Color.urgent
-                : (root.bar ? root.bar.barForeground : Color.foreground)
+              color: menuRow.modelData.destructive ? Commons.Color.urgent
+                : (root.bar ? root.bar.barForeground : Commons.Color.foreground)
               font.family: root.bar ? root.bar.fontFamily : Style.font.family
               font.pixelSize: Style.font.body
             }
@@ -772,7 +773,7 @@ BarWidget {
             anchors.rightMargin: Style.space(10)
             anchors.verticalCenter: parent.verticalCenter
             height: 1
-            color: Util.alpha(root.bar ? root.bar.barForeground : Color.foreground, 0.25)
+            color: Util.alpha(root.bar ? root.bar.barForeground : Commons.Color.foreground, 0.25)
           }
         }
 
@@ -783,7 +784,7 @@ BarWidget {
           height: Style.space(30)
           radius: Style.space(4)
           color: trayBackHover.hovered
-            ? Util.alpha(root.bar ? root.bar.barForeground : Color.foreground, 0.12) : "transparent"
+            ? Util.alpha(root.bar ? root.bar.barForeground : Commons.Color.foreground, 0.12) : "transparent"
 
           HoverHandler { id: trayBackHover }
 
@@ -801,7 +802,7 @@ BarWidget {
             width: Style.space(22)
             horizontalAlignment: Text.AlignHCenter
             text: "‹"
-            color: root.bar ? root.bar.barForeground : Color.foreground
+            color: root.bar ? root.bar.barForeground : Commons.Color.foreground
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.bodySmall
           }
@@ -814,7 +815,7 @@ BarWidget {
             anchors.right: parent.right
             anchors.rightMargin: Style.space(10)
             text: root.trayMenuTitle
-            color: root.bar ? root.bar.barForeground : Color.foreground
+            color: root.bar ? root.bar.barForeground : Commons.Color.foreground
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.bodySmall
             elide: Text.ElideRight
@@ -849,7 +850,7 @@ BarWidget {
               anchors.rightMargin: Style.space(10)
               anchors.verticalCenter: parent.verticalCenter
               height: 1
-              color: Util.alpha(root.bar ? root.bar.barForeground : Color.foreground, 0.25)
+              color: Util.alpha(root.bar ? root.bar.barForeground : Commons.Color.foreground, 0.25)
             }
 
             Rectangle {
@@ -857,7 +858,7 @@ BarWidget {
               anchors.fill: parent
               radius: Style.space(4)
               color: trayRowMouse.containsMouse && modelData.enabled
-                ? Util.alpha(root.bar ? root.bar.barForeground : Color.foreground, 0.12) : "transparent"
+                ? Util.alpha(root.bar ? root.bar.barForeground : Commons.Color.foreground, 0.12) : "transparent"
             }
 
             Text {
@@ -867,7 +868,7 @@ BarWidget {
               width: Style.space(22)
               horizontalAlignment: Text.AlignHCenter
               text: modelData.checkState === Qt.Checked ? "✓" : ""
-              color: root.bar ? root.bar.barForeground : Color.foreground
+              color: root.bar ? root.bar.barForeground : Commons.Color.foreground
               font.family: root.bar ? root.bar.fontFamily : Style.font.family
               font.pixelSize: Style.font.bodySmall
             }
@@ -895,7 +896,7 @@ BarWidget {
               anchors.right: traySubGlyph.left
               anchors.rightMargin: Style.space(8)
               text: trayRow.rowText
-              color: root.bar ? root.bar.barForeground : Color.foreground
+              color: root.bar ? root.bar.barForeground : Commons.Color.foreground
               font.family: root.bar ? root.bar.fontFamily : Style.font.family
               font.pixelSize: Style.font.bodySmall
               elide: Text.ElideRight
@@ -908,7 +909,7 @@ BarWidget {
               anchors.right: parent.right
               anchors.rightMargin: Style.space(10)
               text: "›"
-              color: root.bar ? root.bar.barForeground : Color.foreground
+              color: root.bar ? root.bar.barForeground : Commons.Color.foreground
               font.family: root.bar ? root.bar.fontFamily : Style.font.family
               font.pixelSize: Style.font.bodySmall
             }
