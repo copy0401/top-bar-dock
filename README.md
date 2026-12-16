@@ -38,7 +38,7 @@ been **heavily rewritten, hardened, and extended** (see
 ## Install
 
 ```bash
-omarchy plugin add https://github.com/hogar1977/top-bar-dock.git --enable --yes
+omarchy plugin add https://github.com/copy0401/top-bar-dock.git --enable --yes
 ```
 
 Placing the widget (defaults to the **left** bar section):

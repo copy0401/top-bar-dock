@@ -24,8 +24,8 @@ This folder is the repository root (GitHub will also be the "plugin store" home 
 `omarchy plugin add` clones the repo root and uses `manifest.json`'s `id`).
 
 1. **Check `README.md`** — the install/update/remove commands already reference
-   `cc.top-bar-dock` and the URL `https://github.com/hogar1977/top-bar-dock`.
-2. **Check `LICENSE`** — the copyright line says `hogar1977` (your GitHub pseudonym),
+   `cc.top-bar-dock` and the URL `https://github.com/copy0401/top-bar-dock`.
+2. **Check `LICENSE`** — the copyright line says `copy0401` (your GitHub pseudonym),
    so your real name never appears. The MIT upstream attributions (OmaHarbor /
    window-shelf) are already included and must stay.
 3. **Optional: preview image** — add `preview.png` at the repo root (bar screenshot).
@@ -95,7 +95,7 @@ globally-unique id, optional `preview.png`.
 ```bash
 cat > /tmp/omarchy-plugin-submission.md <<'EOF'
 ### Repository URL
-https://github.com/hogar1977/top-bar-dock
+https://github.com/copy0401/top-bar-dock
 ### Category
 Widgets
 ### Tags
@@ -119,7 +119,7 @@ gh issue create \
 ```
 
 The command above already contains the real URL — just double-check line 102 before
-running (`https://github.com/hogar1977/top-bar-dock`, no trailing slash, no `/tree/main`).
+running (`https://github.com/copy0401/top-bar-dock`, no trailing slash, no `/tree/main`).
 Keep all six headings in order and both checklist boxes — the
 bot parses the exact format, so don't reorder or reword anything. A bot then posts
 validation + an Automated Security Baseline result on the issue; a maintainer applies
@@ -136,7 +136,7 @@ Okomart (`brianblakely/omarchy-plugins`) is another store that lists plugins in 
 plain-text catalog. To appear there, open a PR adding one line to `plugins.txt`:
 
 ```
-https://github.com/hogar1977/top-bar-dock.git | hogar1977 | Pinned launcher dock + running-window taskbar for the Omarchy bar
+https://github.com/copy0401/top-bar-dock.git | copy0401 | Pinned launcher dock + running-window taskbar for the Omarchy bar
 ```
 
 ## Step 6 — Version bump convention
