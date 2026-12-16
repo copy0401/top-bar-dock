@@ -99,6 +99,70 @@ function domainOf(value) {
   return host
 }
 
+// Chromium-family app windows are named "<browser>-<host>_<path>-Default"
+// (the URL path arrives with "_" in place of "/"). Omarchy's
+// omarchy-webapp-window-class always writes "chrome-", but Brave, Chromium,
+// Vivaldi, Edge and friends each put their own prefix in front. Everything
+// after the prefix is brand-independent, and it is the only per-window
+// identity a shared browser process leaves behind: every --app window of one
+// browser inherits that process's pid, cmdline and GIO environment.
+//
+// Ordinary browser windows ("brave-browser", "google-chrome", "vivaldi-stable")
+// have no "-default" suffix and return null.
+var BROWSER_APP_PREFIXES = [
+  "brave", "chrome", "chromium", "google-chrome", "ungoogled-chromium",
+  "microsoft-edge", "edge", "vivaldi", "opera", "helium", "thorium"
+]
+
+function browserAppWindow(value) {
+  var s = String(value || "").trim().toLowerCase()
+  if (s.length <= 8 || s.slice(-8) !== "-default") return null
+  var body = s.slice(0, -8)
+  var browser = ""
+  for (var i = 0; i < BROWSER_APP_PREFIXES.length; i++) {
+    var prefix = BROWSER_APP_PREFIXES[i]
+    if (body.length > prefix.length && body.indexOf(prefix + "-") === 0) {
+      browser = prefix
+      break
+    }
+  }
+  if (!browser) return null
+  var rest = body.slice(browser.length + 1)
+  if (!rest) return null
+  // Store PWA ("brave-<32 char id>-Default"): no host to recover.
+  if (/^[a-p]{32}$/.test(rest)) {
+    return { browser: browser, host: "", path: "", crxId: rest, key: rest }
+  }
+  // App window named after a URL. The host never contains "_", so the first
+  // one separates it from the path.
+  var sep = rest.indexOf("_")
+  if (sep <= 0) return null
+  var host = rest.slice(0, sep)
+  if (!/^[a-z0-9.-]+$/.test(host)) return null
+  if (host.charAt(0) === "." || host.charAt(host.length - 1) === ".") return null
+  if (host.indexOf("..") !== -1) return null
+  var path = rest.slice(sep + 1).replace(/_/g, "/")
+  if (path.charAt(0) !== "/") path = "/" + path
+  return { browser: browser, host: host, path: path, crxId: "", key: rest }
+}
+
+// Plain browser windows (class == the browser itself, no per-window suffix).
+// A browser process started by a web-app launch keeps that app's
+// GIO_LAUNCHED_DESKTOP_FILE, so GIO is only trustworthy for these windows when
+// it names the browser entry itself.
+var BROWSER_CLIENT_CLASSES = [
+  "brave-browser", "brave-browser-beta", "brave-browser-nightly",
+  "chrome", "google-chrome", "google-chrome-beta", "google-chrome-unstable",
+  "chromium", "chromium-browser", "ungoogled-chromium",
+  "microsoft-edge", "microsoft-edge-stable", "microsoft-edge-beta",
+  "vivaldi", "vivaldi-stable", "vivaldi-snapshot",
+  "opera", "helium", "thorium"
+]
+
+function isBrowserClientClass(value) {
+  return BROWSER_CLIENT_CLASSES.indexOf(String(value || "").trim().toLowerCase()) !== -1
+}
+
 // COSMIC-style CRX id: exactly 32 chars of a-p (Chrome/Edge/Brave/Vivaldi PWA).
 function extractCrxId(value) {
   var s = String(value || "")

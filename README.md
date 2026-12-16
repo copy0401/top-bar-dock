@@ -101,6 +101,15 @@ Built as a standalone dock widget from the dock half of [OmaHarbor](https://gith
 
 ## Changelog
 
+### 1.3.4
+
+- Web apps are separated from the browser: a Chromium-family `--app=` window
+  (`brave-open.spotify.com__-Default`, `brave-x.com__-Default`, …) is recognised
+  from its own window class, brand-agnostically, and resolved to its own desktop
+  entry — so Spotify, X, YouTube and friends each get their own dock icon instead
+  of being folded into the Brave chip. A web app with no desktop entry gets a
+  separate chip under a host-derived `webapp-<host>` name.
+
 ### 1.3.3
 
 - The bar stays fast even when a lot of windows are open

@@ -319,19 +319,108 @@ function protonWineEntry(ctx, candidates, toplevel) {
   return null
 }
 
+// Browser app windows ("<browser>-<host>_<path>-Default"). The class is the
+// only per-window fact available: one browser process hosts every web app, so
+// pid, cmdline (--app=) and GIO_LAUNCHED_DESKTOP_FILE all describe whichever
+// app happened to start the browser, not the window in front of us. This layer
+// therefore runs before GIO/exact/exec-basename and never falls through to the
+// browser entry for an app window.
+function browserWindowOf(ctx, candidates) {
+  var proc = ctx.proc || null
+  if (!proc) return null
+  for (var i = 0; i < candidates.length; i++) {
+    var parsed = proc.browserAppWindow(candidates[i])
+    if (parsed) return parsed
+  }
+  return null
+}
+
+// Does Exec= point at this host (and, when given, this page path)? The
+// boundary check keeps "x.com" from matching "x.company.com".
+function execUrlMatches(exec, host, path) {
+  if (!exec || !host) return false
+  var target = "//" + host + (path && path !== "/" ? path : "")
+  var at = exec.indexOf(target)
+  while (at !== -1) {
+    var next = exec.charAt(at + target.length)
+    if (!next || next === "/" || next === "?" || next === "#" || /\s/.test(next)) return true
+    at = exec.indexOf(target, at + 1)
+  }
+  return false
+}
+
+function webappWindowEntry(ctx, candidates, info, parsed) {
+  var proc = ctx.proc || null
+  var index = ctx.entryIndex
+  if (!proc || !index || index.length === 0) return null
+  // Same host/path identity regardless of which browser branded the class:
+  // Omarchy writes StartupWMClass="chrome-...", Brave reports "brave-...".
+  for (var i = 0; i < index.length; i++) {
+    var other = proc.browserAppWindow(index[i].entry.startupClass)
+    if (other && other.key === parsed.key) return index[i].entry
+  }
+  // Store PWA: --app-id / crx_ / icon carry the same 32-char id.
+  if (parsed.crxId) {
+    var crxHit = crxEntry(ctx, candidates, info)
+    if (crxHit) return crxHit
+  }
+  // Web-app entry whose Exec= names the URL, even if its StartupWMClass is
+  // stale or written for another browser.
+  for (var j = 0; j < index.length; j++) {
+    var exec = String(index[j].entry.execString || "").toLowerCase()
+    if (execUrlMatches(exec, parsed.host, parsed.path)) return index[j].entry
+  }
+  // Same site, deeper page: entries usually stop at the site root.
+  for (var k = 0; k < index.length; k++) {
+    var execRoot = String(index[k].entry.execString || "").toLowerCase()
+    if (execUrlMatches(execRoot, parsed.host, "/")) return index[k].entry
+  }
+  return null
+}
+
+// Omarchy ships a parallel desktop entry for a few web apps (Spotify,
+// Discord) in its own data dir that GIO may not index. It shares the same
+// Exec= URL and carries a nicer brand icon, so a synthesized web-app chip
+// reuses that icon (and the parallel entry's name when one is present) rather
+// than the host-derived label + letter fallback.
+function webappSibling(ctx, parsed) {
+  var index = ctx.entryIndex
+  if (!index) return null
+  for (var i = 0; i < index.length; i++) {
+    var exec = String(index[i].entry.execString || "").toLowerCase()
+    if (exec.indexOf("omarchy-launch-webapp") === -1) continue
+    if (!execUrlMatches(exec, parsed.host, parsed.path)) continue
+    return index[i].entry
+  }
+  return null
+}
+
 function computeRecord(ctx, toplevel) {
   var candidates = windowIdentityCandidates(ctx, toplevel)
   var steamAppId = steamAppIdFromCandidates(candidates)
   var steamSurface = steamSurfaceId(toplevel)
   var info = procInfoFor(ctx, toplevel)
   var child = terminalChildEntry(ctx, info, candidates)
-  var entry = computeDesktopEntry(ctx, toplevel, candidates, steamAppId, info, child)
+  // A browser app window (Spotify, YouTube, WhatsApp, …) is decided by its own
+  // class before any process-wide layer. GIO, cmdline and exe belong to the
+  // shared browser process, so letting them speak would file every web app
+  // under the browser.
+  var browserWindow = browserWindowOf(ctx, candidates)
+  var entry = browserWindow
+    ? webappWindowEntry(ctx, candidates, info, browserWindow)
+    : computeDesktopEntry(ctx, toplevel, candidates, steamAppId, info, child)
   var pinId = ""
   if (steamAppId) {
     pinId = entry && entry.id ? entry.id : "steam-app-" + steamAppId
   } else if (entry && entry.id) {
     if (entry.id === "steam" && steamSurface) pinId = steamSurface
     else pinId = entry.id
+  } else if (browserWindow && browserWindow.host) {
+    // No desktop entry: keep the web app separate from its browser under a
+    // stable, browser-independent id, so the browser never adopts it.
+    pinId = "webapp-" + browserWindow.host
+    var sibling = webappSibling(ctx, browserWindow)
+    if (!entry && sibling) entry = sibling
   } else {
     var title = String(toplevel && toplevel.title ? toplevel.title : "").trim()
     var nonGeneric = candidates.filter(function(c) { return !isGenericRunnerClass(c) })
@@ -608,6 +697,35 @@ function pinMatchesWindow(ctx, isRelevant, pinId, toplevel) {
     return false
   }
   if (low.indexOf("steam-") === 0) return low === windowPinId(ctx, toplevel)
+  // Browser-app window gate: a window running a web app (`<brand>-<host>__-Default`)
+  // must never match the browser's own pin. Its identity comes from the window
+  // class, not the shared browser process, so it only ever joins its own web-app
+  // pin (or the synthesized webapp-<host> one).
+  var proc = ctx.proc || null
+  var winCandidates = windowIdentityCandidates(ctx, toplevel)
+  var isBrowserAppWin = false
+  var browserAppParsed = null
+  if (proc) {
+    for (var bc = 0; bc < winCandidates.length && !browserAppParsed; bc++) {
+      browserAppParsed = proc.browserAppWindow(winCandidates[bc])
+    }
+    isBrowserAppWin = !!browserAppParsed
+  }
+  if (isBrowserAppWin) {
+    var winRec = cachedRecord(ctx, toplevel)
+    var winPin = winRec.pinId
+    // Browser pin never adopts a web-app window.
+    if (proc && proc.isBrowserClientClass(low)) return false
+    // A synthesized webapp-<host> pin matches its own window.
+    if (low.indexOf("webapp-") === 0) return low === winPin
+    // Otherwise the window matches the pin it resolved to (its own web app).
+    if (winPin && winPin.toLowerCase() === low) return true
+    // Or the pin is an Omarchy web-app entry (YouTube, X, Spotify) whose
+    // entry name/id/startup-class equals this window's resolution.
+    if (winRec && winRec.entry && winRec.entry.id && winRec.entry.id.toLowerCase() === low) return true
+    if (winRec && winRec.entry && winRec.entry.name && winRec.entry.name.toLowerCase() === low) return true
+    return false
+  }
   // Terminal-child gate: a window running a resolved foreground child only
   // ever matches that child's pin — never the shared terminal/agent class.
   // This generalizes the old opencode collision fix to every TUI tool.
@@ -657,6 +775,12 @@ function prettyPinName(ctx, pinId) {
     var appEntry = entryForAppId(ctx, steamMatch[1])
     return appEntry && appEntry.name ? appEntry.name : "Steam App " + steamMatch[1]
   }
+  var webappMatch = value.match(/^webapp-(.+)$/)
+  if (webappMatch) {
+    var wEntry = entryForId(ctx, value)
+    if (wEntry && wEntry.name) return wEntry.name
+    return webappHostLabel(webappMatch[1])
+  }
   value = value.replace(/__.*$/, "")
   var tokens = value.split(/[^A-Za-z0-9]+/).filter(function(t) { return t.length > 0 })
   if (tokens.length === 0) return value || ""
@@ -664,6 +788,20 @@ function prettyPinName(ctx, pinId) {
     return !/^(org|com|net|io|app|www|default)$/i.test(t)
   })
   var pick = useful.length > 0 ? useful[useful.length - 1] : tokens[tokens.length - 1]
+  return pick.charAt(0).toUpperCase() + pick.slice(1)
+}
+
+// Dock label for a synthesized web-app identity ("webapp-open.spotify.com"):
+// the label in front of the public suffix reads better than the first one
+// ("open" vs "spotify"). IP hosts are shown as-is.
+function webappHostLabel(host) {
+  var h = String(host || "").toLowerCase()
+  if (!h) return "Web App"
+  if (/^[0-9.]+$/.test(h)) return h
+  var labels = h.split(".").filter(function(l) { return l.length > 0 })
+  if (labels.length === 0) return h
+  var pick = labels.length >= 2 ? labels[labels.length - 2] : labels[0]
+  if (!pick) return h
   return pick.charAt(0).toUpperCase() + pick.slice(1)
 }
 
